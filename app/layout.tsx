@@ -1,32 +1,43 @@
 import type { Metadata, Viewport } from "next";
-import {
-  DM_Sans,
-  Instrument_Serif,
-  Inter,
-  JetBrains_Mono,
-} from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const inter = Inter({
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
   variable: "--font-sans",
-  subsets: ["latin"],
+  display: "swap",
+  weight: "100 900",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const jetbrainsMono = localFont({
+  src: "./fonts/jetbrains-mono-latin.woff2",
   variable: "--font-mono",
-  subsets: ["latin"],
+  display: "swap",
+  weight: "100 800",
 });
 
-const dmSans = DM_Sans({
+const dmSans = localFont({
+  src: [
+    {
+      path: "./fonts/dm-sans-latin.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/dm-sans-latin.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
   variable: "--font-polaroid",
-  subsets: ["latin"],
-  weight: ["400", "700"],
+  display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
+const instrumentSerif = localFont({
+  src: "./fonts/instrument-serif-latin.woff2",
   variable: "--font-serif",
-  subsets: ["latin"],
-  weight: ["400"],
+  display: "swap",
+  weight: "400",
 });
 
 export const metadata: Metadata = {
