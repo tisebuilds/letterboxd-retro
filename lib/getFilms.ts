@@ -1,14 +1,24 @@
 import { XMLParser } from "fast-xml-parser";
 import type { Film } from "@/types/film";
 import customImages from "@/data/custom-images.json";
+import diaryArchive from "@/data/diary.json";
 
 const RSS_URL = "https://letterboxd.com/teeshay24/rss/";
 const REVALIDATE_SECONDS = 21600;
-/** Avoid hanging forever when Letterboxd or the network is slow (shows error + empty canvas). */
+/** Avoid hanging forever when Letterboxd or the network is slow. */
 const FETCH_TIMEOUT_MS = 25_000;
 
 const POSTER_RE =
   /src="(https?:\/\/[^"]*a\.ltrbxd\.com[^"]*)"/;
+
+type DiaryArchiveFilm = Film & {
+  letterboxdUri?: string;
+  loggedDate?: string;
+};
+
+type DiaryArchive = {
+  films: DiaryArchiveFilm[];
+};
 
 function stripXmlNamespaces(xml: string): string {
   return xml
@@ -16,14 +26,25 @@ function stripXmlNamespaces(xml: string): string {
     .replace(/tmdb:/g, "tmdb_");
 }
 
+function decodeHtmlEntities(value: string): string {
+  return value
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#0*39;/g, "'")
+    .replace(/&#x0*27;/gi, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
 function textContent(v: unknown): string {
   if (v == null) return "";
-  if (typeof v === "string") return v.trim();
+  if (typeof v === "string") return decodeHtmlEntities(v.trim());
   if (typeof v === "object" && "#text" in (v as object)) {
     const t = (v as { "#text"?: string })["#text"];
-    return typeof t === "string" ? t.trim() : "";
+    return typeof t === "string" ? decodeHtmlEntities(t.trim()) : "";
   }
-  return String(v).trim();
+  return decodeHtmlEntities(String(v).trim());
 }
 
 function extractPosterFromDescription(description: string): string | null {
@@ -39,7 +60,78 @@ function parseMemberRating(item: Record<string, unknown>): number | null {
   return Math.min(5, n);
 }
 
-export async function getFilms(): Promise<{ films: Film[]; error?: string }> {
+function normalizeTitle(title: string): string {
+  return decodeHtmlEntities(title)
+    .replace(/[\u2018\u2019\u02BC]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .trim()
+    .toLowerCase();
+}
+
+function entryKey(film: Pick<Film, "filmTitle" | "filmYear" | "watchedDate">) {
+  return `${film.watchedDate}::${normalizeTitle(film.filmTitle)}::${film.filmYear}`;
+}
+
+function resolveImage(
+  film: Pick<Film, "guid" | "image"> & { letterboxdUri?: string },
+  rssImage?: string | null
+): string | null {
+  const overrides = customImages as Record<string, string>;
+  const override =
+    overrides[film.guid]?.trim() ||
+    (film.letterboxdUri ? overrides[film.letterboxdUri]?.trim() : "") ||
+    "";
+  return override || rssImage || film.image || null;
+}
+
+function archiveFilms(): Film[] {
+  const archive = diaryArchive as DiaryArchive;
+  return archive.films.map((film) => ({
+    guid: film.guid,
+    watchedDate: film.watchedDate,
+    image: resolveImage(film),
+    filmTitle: film.filmTitle,
+    filmYear: film.filmYear,
+    memberRating: film.memberRating,
+    memberLike: film.memberLike,
+  }));
+}
+
+function sortFilms(films: Film[]): Film[] {
+  return [...films].sort((a, b) => {
+    if (a.watchedDate !== b.watchedDate) {
+      return a.watchedDate < b.watchedDate ? 1 : -1;
+    }
+    return 0;
+  });
+}
+
+function mergeArchiveWithRss(archive: Film[], rssFilms: Film[]): Film[] {
+  const rssByKey = new Map(rssFilms.map((film) => [entryKey(film), film]));
+  const used = new Set<string>();
+
+  const merged = archive.map((film) => {
+    const rss = rssByKey.get(entryKey(film));
+    if (!rss) return film;
+    used.add(entryKey(film));
+    return {
+      ...film,
+      image: resolveImage(film, rss.image),
+      memberRating: rss.memberRating ?? film.memberRating,
+      memberLike: rss.memberLike,
+    };
+  });
+
+  const extras = rssFilms
+    .filter((film) => !used.has(entryKey(film)))
+    .map((film) => ({
+      ...film,
+      image: resolveImage(film, film.image),
+    }));
+  return sortFilms([...extras, ...merged]);
+}
+
+async function fetchRssFilms(): Promise<Film[]> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
@@ -50,10 +142,7 @@ export async function getFilms(): Promise<{ films: Film[]; error?: string }> {
     });
 
     if (!res.ok) {
-      return {
-        films: [],
-        error: `RSS request failed (${res.status})`,
-      };
+      throw new Error(`RSS request failed (${res.status})`);
     }
 
     const xml = await res.text();
@@ -73,7 +162,6 @@ export async function getFilms(): Promise<{ films: Film[]; error?: string }> {
         ? [rawItems as Record<string, unknown>]
         : [];
 
-    const overrides = customImages as Record<string, string>;
     const films: Film[] = [];
 
     for (const item of items) {
@@ -85,10 +173,6 @@ export async function getFilms(): Promise<{ films: Film[]; error?: string }> {
 
       const desc = textContent(item.description);
       const poster = desc ? extractPosterFromDescription(desc) : null;
-
-      const override = overrides[guid];
-      const image = override?.trim() || poster || null;
-
       const filmTitle = textContent(item["lbd_filmTitle"]) || "Film";
       const filmYear = textContent(item["lbd_filmYear"]);
       const memberRating = parseMemberRating(item);
@@ -97,7 +181,7 @@ export async function getFilms(): Promise<{ films: Film[]; error?: string }> {
       films.push({
         guid,
         watchedDate,
-        image,
+        image: poster,
         filmTitle,
         filmYear,
         memberRating,
@@ -105,7 +189,18 @@ export async function getFilms(): Promise<{ films: Film[]; error?: string }> {
       });
     }
 
-    return { films };
+    return films;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export async function getFilms(): Promise<{ films: Film[]; error?: string }> {
+  const archive = archiveFilms();
+
+  try {
+    const rssFilms = await fetchRssFilms();
+    return { films: mergeArchiveWithRss(archive, rssFilms) };
   } catch (e) {
     const message =
       e instanceof Error
@@ -113,8 +208,6 @@ export async function getFilms(): Promise<{ films: Film[]; error?: string }> {
           ? `RSS request timed out after ${FETCH_TIMEOUT_MS / 1000}s`
           : e.message
         : "Failed to load Letterboxd diary";
-    return { films: [], error: message };
-  } finally {
-    clearTimeout(timeout);
+    return { films: archive, error: message };
   }
 }

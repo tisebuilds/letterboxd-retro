@@ -7,7 +7,8 @@
     "dev:turbo": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "import-diary": "node scripts/import-letterboxd-export.mjs"
   },
   "dependencies": {
     "fast-xml-parser": "^5.2.0",
