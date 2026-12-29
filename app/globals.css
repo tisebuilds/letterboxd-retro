@@ -1061,6 +1061,7 @@ body {
 }
 
 .postcard-head {
+  position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -1075,11 +1076,13 @@ body {
 }
 
 .postcard-like-stamp {
-  position: relative;
+  position: absolute;
+  top: 0;
+  right: 0;
   z-index: 2;
-  width: 18%;
+  width: 27%;
+  margin-top: -9%;
   aspect-ratio: 1;
-  flex: none;
   pointer-events: none;
   background: none;
   transform: rotate(-11deg);
@@ -1099,6 +1102,7 @@ body {
   text-transform: uppercase;
   color: #6d645a;
   background: none;
+  white-space: nowrap;
 }
 
 .postcard-body {
@@ -1441,7 +1445,11 @@ body {
 
 @media (max-width: 760px) {
   .card-stage {
-    inset: 64px 14px 78px;
+    inset: 56px 14px 73px;
+  }
+
+  .card-meta-stack {
+    min-height: 0;
   }
 
   .card-flip,
@@ -1515,6 +1523,21 @@ body {
   .card-title {
     margin-top: 16px;
     font-size: 16px;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 760px) {
+  .card-flip,
+  .card-deck {
+    --card-w: min(78vw, calc((100dvh - 276px) * 2 / 3));
+  }
+
+  .card-title {
+    margin-top: 12px;
+  }
+
+  .card-year {
+    margin: 6px 0 8px;
   }
 }
 
