@@ -987,9 +987,9 @@ body {
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  min-height: calc(1.15em * 2);
-  font: 700 15px/1.15 var(--font-display), Georgia, serif;
-  letter-spacing: -0.02em;
+  min-height: calc(1.2em * 2);
+  font: 600 14px/1.2 var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.01em;
   color: #1c1c1c;
 }
 
@@ -1002,6 +1002,7 @@ body {
 .film-ticket-stars .card-stars {
   justify-content: flex-start;
   gap: 2px;
+  color: #1c1c1c;
   filter: none;
 }
 
@@ -1049,7 +1050,7 @@ body {
   }
 
   .film-ticket-title {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .film-ticket-barcode {
