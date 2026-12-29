@@ -1,8 +1,10 @@
 "use client";
 
 import {
+  forwardRef,
   useCallback,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -12,6 +14,7 @@ import type { CSSProperties } from "react";
 import { PolaroidCard } from "@/components/PolaroidCard";
 import type { Film } from "@/types/film";
 import { CARD_H, CARD_W } from "@/lib/polaroidDimensions";
+import { rectFromDom, type ZoomRect } from "@/lib/sharedZoom";
 
 const FRICTION = 0.92;
 const SENSITIVITY = 0.8;
@@ -139,13 +142,25 @@ type TileRef = {
   key: string;
 };
 
-export function HomePolaroidGrid({
+export type PolaroidGridHandle = {
+  revealFilm: (index: number, center?: boolean) => Promise<void>;
+  getFilmRect: (index: number) => ZoomRect | null;
+};
+
+export const HomePolaroidGrid = forwardRef<
+  PolaroidGridHandle,
+  {
+    films: Film[];
+    keyboardEnabled?: boolean;
+    hiddenFilmIndex?: number | null;
+    onOpenFilm?: (index: number) => void;
+  }
+>(function HomePolaroidGrid({
   films,
   keyboardEnabled = true,
-}: {
-  films: Film[];
-  keyboardEnabled?: boolean;
-}) {
+  hiddenFilmIndex = null,
+  onOpenFilm,
+}, ref) {
   const [columnCount, setColumnCount] = useState(DEFAULT_COLS);
 
   const { TOTAL_W, TOTAL_H, bases } = useMemo(
@@ -219,6 +234,16 @@ export function HomePolaroidGrid({
     }, burstResetMs);
   }, []);
 
+  const panTarget = useRef<{ x: number; y: number } | null>(null);
+  const panResolve = useRef<(() => void) | null>(null);
+
+  const finishPan = useCallback(() => {
+    panTarget.current = null;
+    const resolve = panResolve.current;
+    panResolve.current = null;
+    resolve?.();
+  }, []);
+
   const updateTiles = useRef<() => void>(() => {});
 
   updateTiles.current = () => {
@@ -245,7 +270,28 @@ export function HomePolaroidGrid({
     const tick = () => {
       const reduced = prefersReducedMotionRef.current;
 
-      if (reduced) {
+      if (panTarget.current) {
+        const target = panTarget.current;
+        if (reduced) {
+          pos.current.x = target.x;
+          pos.current.y = target.y;
+          vel.current.vx = 0;
+          vel.current.vy = 0;
+          finishPan();
+        } else {
+          pos.current.x += (target.x - pos.current.x) * 0.34;
+          pos.current.y += (target.y - pos.current.y) * 0.34;
+          vel.current.vx = 0;
+          vel.current.vy = 0;
+          if (
+            Math.hypot(target.x - pos.current.x, target.y - pos.current.y) < 0.6
+          ) {
+            pos.current.x = target.x;
+            pos.current.y = target.y;
+            finishPan();
+          }
+        }
+      } else if (reduced) {
         vel.current.vx = 0;
         vel.current.vy = 0;
       } else if (!isDragging.current) {
@@ -261,13 +307,14 @@ export function HomePolaroidGrid({
 
     rafId.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId.current);
-  }, []);
+  }, [finishPan]);
 
   const syncViewportSize = useCallback(() => {
     const el = containerRef.current;
     if (!el) return;
     const w = el.clientWidth;
     const h = el.clientHeight;
+    if (w < 1 || h < 1) return;
     viewportSize.current = { w, h };
     const nextCols = columnCountFromWidth(w);
     setColumnCount((prev) => (prev === nextCols ? prev : nextCols));
@@ -495,6 +542,78 @@ export function HomePolaroidGrid({
     };
   }, [keyboardEnabled, triggerRevealAction]);
 
+  const filmRect = useCallback((index: number): ZoomRect | null => {
+    const tile = tileRefs.current[index];
+    const poster = tile?.el.querySelector("[data-polaroid-poster]");
+    const scene = tile?.el.querySelector(".polaroid-flip-scene");
+    const node =
+      poster instanceof HTMLElement
+        ? poster
+        : scene instanceof HTMLElement
+          ? scene
+          : null;
+    if (!node) return null;
+    const rect = node.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1) return null;
+    return rectFromDom(rect);
+  }, []);
+
+  const revealFilm = useCallback(
+    (index: number, center = false) => {
+      const base = layoutRef.current.bases[index];
+      if (!base) return Promise.resolve();
+
+      const rect = filmRect(index);
+      const { w: vw, h: vh } = viewportSize.current;
+      const onScreen =
+        rect != null &&
+        rect.left + rect.width > 8 &&
+        rect.top + rect.height > 8 &&
+        rect.left < vw - 8 &&
+        rect.top < vh - 8;
+      const fullyVisible =
+        rect != null &&
+        rect.left >= 16 &&
+        rect.top >= 64 &&
+        rect.left + rect.width <= vw - 16 &&
+        rect.top + rect.height <= vh - 56;
+      if (center ? fullyVisible : onScreen && fullyVisible) {
+        return Promise.resolve();
+      }
+
+      vel.current.vx = 0;
+      vel.current.vy = 0;
+      isDragging.current = false;
+      const target = {
+        x: -CARD_W / 2 - base.baseX,
+        y: -CARD_H / 2 - base.baseY,
+      };
+
+      if (prefersReducedMotionRef.current) {
+        pos.current.x = target.x;
+        pos.current.y = target.y;
+        updateTiles.current();
+        return Promise.resolve();
+      }
+
+      return new Promise<void>((resolve) => {
+        panResolve.current?.();
+        panResolve.current = resolve;
+        panTarget.current = target;
+      });
+    },
+    [filmRect]
+  );
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      revealFilm,
+      getFilmRect: filmRect,
+    }),
+    [filmRect, revealFilm]
+  );
+
   const showQuote = polaroidsHidden && !burstActive;
   const showSpaceHint =
     !polaroidsHidden && !burstActive && !prefersReducedMotion;
@@ -604,7 +723,8 @@ export function HomePolaroidGrid({
             <div
               key={film.guid}
               ref={getTileRefCallback(i)}
-              className="absolute cursor-default"
+              data-grid-index={i}
+              className={`absolute cursor-default${hiddenFilmIndex === i ? " is-zoom-source" : ""}`}
               style={{
                 left: 0,
                 top: 0,
@@ -623,6 +743,11 @@ export function HomePolaroidGrid({
                   <PolaroidCard
                     film={film}
                     enableHover={!burstActive && !polaroidsHidden}
+                    onOpen={
+                      onOpenFilm && !burstActive && !polaroidsHidden
+                        ? () => onOpenFilm(i)
+                        : undefined
+                    }
                   />
                 </div>
               </div>
@@ -632,4 +757,4 @@ export function HomePolaroidGrid({
       </div>
     </main>
   );
-}
+});

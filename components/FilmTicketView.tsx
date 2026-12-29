@@ -22,10 +22,10 @@ function mod(value: number, size: number) {
 
 export function FilmTicketView({
   films,
-  onOpenFilm,
+  interactive = true,
 }: {
   films: Film[];
-  onOpenFilm: (index: number) => void;
+  interactive?: boolean;
 }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const offsetRef = useRef(0);
@@ -38,7 +38,6 @@ export function FilmTicketView({
     lastT: number;
     moved: number;
   } | null>(null);
-  const skipClickRef = useRef(false);
   const reducedRef = useRef(false);
 
   const [viewportWidth, setViewportWidth] = useState(0);
@@ -133,6 +132,7 @@ export function FilmTicketView({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (!interactive) return;
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) {
         return;
       }
@@ -154,7 +154,7 @@ export function FilmTicketView({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [stopInertia, stride, syncOffset]);
+  }, [interactive, stopInertia, stride, syncOffset]);
 
   useEffect(() => () => stopInertia(), [stopInertia]);
 
@@ -203,7 +203,6 @@ export function FilmTicketView({
             lastT: performance.now(),
             moved: 0,
           };
-          skipClickRef.current = false;
         }}
         onPointerMove={(event) => {
           const drag = dragRef.current;
@@ -215,7 +214,6 @@ export function FilmTicketView({
           drag.lastX = event.clientX;
           drag.lastT = now;
           if (drag.moved > DRAG_CLICK_PX) {
-            skipClickRef.current = true;
             if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
               event.currentTarget.setPointerCapture(event.pointerId);
             }
@@ -229,7 +227,7 @@ export function FilmTicketView({
           const drag = dragRef.current;
           if (!drag || drag.id !== event.pointerId) return;
           dragRef.current = null;
-          if (skipClickRef.current) startInertia();
+          if (drag.moved > DRAG_CLICK_PX) startInertia();
         }}
         onPointerCancel={() => {
           dragRef.current = null;
@@ -239,22 +237,14 @@ export function FilmTicketView({
           <div
             key={item.key}
             className="ticket-slot"
+            data-ticket-index={item.index}
             role="listitem"
             style={{
               width: ticketWidth,
               transform: `translate3d(${item.x}px, 0, 0)`,
             }}
           >
-            <FilmTicket
-              film={item.film}
-              onOpen={() => {
-                if (skipClickRef.current) {
-                  skipClickRef.current = false;
-                  return;
-                }
-                onOpenFilm(item.index);
-              }}
-            />
+            <FilmTicket film={item.film} />
           </div>
         ))}
       </div>
