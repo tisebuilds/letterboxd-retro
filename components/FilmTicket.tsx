@@ -1,4 +1,5 @@
 import type { Film } from "@/types/film";
+import { LetterboxdStars } from "@/components/LetterboxdStars";
 import { barcodeBars, formatTicketDate } from "@/lib/ticketBarcode";
 
 export function FilmTicket({
@@ -33,6 +34,16 @@ export function FilmTicket({
           {rating ? (
             <span className="film-ticket-rating">{rating}</span>
           ) : null}
+        </span>
+        <span className="film-ticket-copy">
+          <span className="film-ticket-title">{film.filmTitle}</span>
+          {film.memberRating != null ? (
+            <span className="film-ticket-stars">
+              <LetterboxdStars rating={film.memberRating} />
+            </span>
+          ) : (
+            <span className="film-ticket-stars is-empty" aria-hidden />
+          )}
         </span>
         <span className="film-ticket-barcode" aria-hidden>
           {bars.map((width, index) => (

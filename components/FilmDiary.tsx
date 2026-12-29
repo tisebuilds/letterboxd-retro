@@ -8,14 +8,14 @@ import { HomePolaroidGrid } from "@/components/HomePolaroidGrid";
 import { ViewSwitcher, type DiaryView } from "@/components/ViewSwitcher";
 
 function viewFromHash(): DiaryView {
-  if (typeof window === "undefined") return "ticket";
+  if (typeof window === "undefined") return "gallery";
   if (window.location.hash === "#card") return "card";
-  if (window.location.hash === "#grid") return "gallery";
-  return "ticket";
+  if (window.location.hash === "#ticket") return "ticket";
+  return "gallery";
 }
 
 export function FilmDiary({ films }: { films: Film[] }) {
-  const [view, setView] = useState<DiaryView>("ticket");
+  const [view, setView] = useState<DiaryView>("gallery");
   const [cardIndex, setCardIndex] = useState(0);
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export function FilmDiary({ films }: { films: Film[] }) {
   const changeView = useCallback((next: DiaryView) => {
     setView(next);
     if (next === "card") setCardIndex(0);
-    const hash = next === "card" ? "#card" : next === "gallery" ? "#grid" : "";
+    const hash = next === "card" ? "#card" : next === "ticket" ? "#ticket" : "";
     const url = `${window.location.pathname}${window.location.search}${hash}`;
     window.history.replaceState(null, "", url);
   }, []);

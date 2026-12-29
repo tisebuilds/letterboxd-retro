@@ -693,6 +693,27 @@ body {
 
 .postcard-head {
   display: block;
+  padding-right: 52px;
+}
+
+.postcard-like-stamp {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  width: 46px;
+  height: 46px;
+  color: #c4512c;
+  opacity: 0.78;
+  pointer-events: none;
+  background: none;
+  transform: rotate(13deg);
+}
+
+.postcard-like-stamp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .postcard-type {
@@ -791,6 +812,11 @@ body {
     padding: 22px 22px 18px;
   }
 
+  .postcard-like-stamp {
+    top: 16px;
+    right: 16px;
+  }
+
   .postcard-body {
     margin-top: 26px;
   }
@@ -883,9 +909,9 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
-  flex: 0 0 26%;
-  padding: 16px 20px 14px;
+  gap: 10px;
+  flex: 0 0 32%;
+  padding: 14px 18px 12px;
   border-radius: 0 0 18px 18px;
   background: #f4f0e6;
 }
@@ -894,8 +920,8 @@ body {
   content: "";
   position: absolute;
   top: 0;
-  left: 20px;
-  right: 20px;
+  left: 18px;
+  right: 18px;
   border-top: 1.5px dashed #2a2a2a;
 }
 
@@ -903,7 +929,7 @@ body {
 .film-ticket::after {
   content: "";
   position: absolute;
-  top: calc(74% - 11px);
+  top: calc(68% - 11px);
   width: 22px;
   height: 22px;
   border-radius: 50%;
@@ -947,13 +973,50 @@ body {
   color: #1c1c1c;
 }
 
+.film-ticket-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-height: 0;
+}
+
+.film-ticket-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-height: calc(1.15em * 2);
+  font: 700 15px/1.15 var(--font-display), Georgia, serif;
+  letter-spacing: -0.02em;
+  color: #1c1c1c;
+}
+
+.film-ticket-stars {
+  display: flex;
+  align-items: center;
+  min-height: 14px;
+}
+
+.film-ticket-stars .card-stars {
+  justify-content: flex-start;
+  gap: 2px;
+  filter: none;
+}
+
+.film-ticket-stars .card-star {
+  width: 13px;
+  height: 13px;
+}
+
 .film-ticket-barcode {
   display: flex;
   align-items: stretch;
   justify-content: stretch;
   gap: 1.5px;
   width: 100%;
-  height: 42px;
+  height: 36px;
   overflow: hidden;
 }
 
@@ -985,8 +1048,12 @@ body {
     font-size: 12px;
   }
 
+  .film-ticket-title {
+    font-size: 14px;
+  }
+
   .film-ticket-barcode {
-    height: 36px;
+    height: 32px;
   }
 
   .card-frame {
