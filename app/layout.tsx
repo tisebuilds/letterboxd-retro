@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Homemade_Apple } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -54,6 +55,13 @@ const caveat = localFont({
   weight: "400",
 });
 
+const homemadeApple = Homemade_Apple({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-card-hand",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "tisebuilds / films",
   description: "Personal film diary from Letterboxd",
@@ -71,7 +79,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${inter.variable} ${jetbrainsMono.variable} ${dmSans.variable} ${instrumentSerif.variable} ${playfairDisplay.variable} ${caveat.variable} min-h-dvh min-h-screen antialiased`}
+        className={`${inter.variable} ${jetbrainsMono.variable} ${dmSans.variable} ${instrumentSerif.variable} ${playfairDisplay.variable} ${caveat.variable} ${homemadeApple.variable} min-h-dvh min-h-screen antialiased`}
         style={{ fontFamily: "var(--font-sans), system-ui, sans-serif" }}
       >
         {children}

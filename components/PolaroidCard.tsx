@@ -361,8 +361,8 @@ export function PolaroidCard({
               style={{ height: POLAROID_FOOTER_H }}
             >
               <span
-                className="text-[11px] font-normal italic tracking-[-0.02em] text-black"
-                style={polaroidFont}
+                className="text-[13px] leading-[1.45] font-normal tracking-normal text-black"
+                style={{ fontFamily: "var(--font-card-hand), cursive" }}
               >
                 {polaroidDate}
               </span>
