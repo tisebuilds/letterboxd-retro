@@ -24,6 +24,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_EXPORT_DIR = join(ROOT, "data/letterboxd");
 const DIARY_JSON = join(ROOT, "data/diary.json");
 const POSTER_CACHE = join(ROOT, "data/letterboxd/posters.json");
+const REVIEWS_JSON = join(ROOT, "data/letterboxd/reviews.json");
 const RSS_URL = "https://letterboxd.com/teeshay24/rss/";
 const USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -157,6 +158,11 @@ function loadExportDir(inputPath) {
   if (abs.endsWith(".zip")) {
     const dest = mkdtempSync(join(tmpdir(), "letterboxd-export-"));
     execFileSync("unzip", ["-o", abs, "diary.csv", "likes/films.csv", "-d", dest]);
+    try {
+      execFileSync("unzip", ["-o", abs, "reviews.csv", "-d", dest]);
+    } catch {
+      // Older exports may omit reviews.csv; cached Letterboxd reviews still apply.
+    }
     return dest;
   }
   return abs;
@@ -236,6 +242,17 @@ async function main() {
     ? parseCsv(readFileSync(likesPath, "utf8"))
     : [];
   const liked = new Set(likes.map((row) => filmKey(row.Name, row.Year)));
+  const reviewsPath = join(exportDir, "reviews.csv");
+  const reviewRows = existsSync(reviewsPath)
+    ? parseCsv(readFileSync(reviewsPath, "utf8"))
+    : [];
+  const reviewsByUri = new Map();
+  for (const row of reviewRows) {
+    const uri = row["Letterboxd URI"]?.trim();
+    const review = row.Review?.trim();
+    if (uri && review) reviewsByUri.set(uri, review);
+  }
+  const cachedReviews = readJson(REVIEWS_JSON, { reviews: {} }).reviews ?? {};
 
   const cache = readJson(POSTER_CACHE, {});
   const rssPosters = await postersFromRss();
@@ -294,6 +311,10 @@ async function main() {
         filmYear: row.Year,
         memberRating: Number.isFinite(rating) && rating > 0 ? Math.min(5, rating) : null,
         memberLike: liked.has(key),
+        review:
+          reviewsByUri.get(row["Letterboxd URI"]) ||
+          cachedReviews[row["Letterboxd URI"]] ||
+          null,
       };
     })
     .sort((a, b) => {

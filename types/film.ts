@@ -6,4 +6,6 @@ export interface Film {
   filmYear: string;
   memberRating: number | null;
   memberLike: boolean;
+  review: string | null;
+  contentRating?: string | null;
 }

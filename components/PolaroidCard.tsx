@@ -131,9 +131,11 @@ function PosterGleam({ mx }: { mx: MotionValue<number> }) {
 export function PolaroidCard({
   film,
   enableHover = true,
+  onOpen,
 }: {
   film: Film;
   enableHover?: boolean;
+  onOpen?: () => void;
 }) {
   const polaroidDate = formatPolaroidDate(film.watchedDate);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -228,15 +230,24 @@ export function PolaroidCard({
     setIsFlipped((v) => !v);
   }, [enableHover]);
 
+  const activate = useCallback(() => {
+    if (!enableHover) return;
+    if (onOpen) {
+      onOpen();
+      return;
+    }
+    toggleFlip();
+  }, [enableHover, onOpen, toggleFlip]);
+
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (!enableHover) return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        toggleFlip();
+        activate();
       }
     },
-    [enableHover, toggleFlip]
+    [activate, enableHover]
   );
 
   const handlePointerMove = useCallback(
@@ -298,14 +309,18 @@ export function PolaroidCard({
           style={{ width: CARD_W, height: CARD_H }}
           role="button"
           tabIndex={enableHover ? 0 : -1}
-          aria-pressed={isFlipped}
-          aria-label={`${film.filmTitle}. Watched ${polaroidDate}. ${
-            isFlipped ? "Showing details" : "Showing photo"
-          }. Press to flip.`}
+          aria-pressed={onOpen ? undefined : isFlipped}
+          aria-label={
+            onOpen
+              ? `${film.filmTitle}. Watched ${polaroidDate}. Open in Card view.`
+              : `${film.filmTitle}. Watched ${polaroidDate}. ${
+                  isFlipped ? "Showing details" : "Showing photo"
+                }. Press to flip.`
+          }
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();
-            toggleFlip();
+            activate();
           }}
           onKeyDown={onKeyDown}
         >
@@ -319,6 +334,7 @@ export function PolaroidCard({
           >
             <div className="polaroid-flip-face polaroid-flip-face--front flex flex-col">
             <div
+              data-polaroid-poster
               className="relative w-full shrink-0 overflow-hidden bg-neutral-200"
               style={{ height: POLAROID_IMAGE_H }}
             >

@@ -40,6 +40,20 @@ const instrumentSerif = localFont({
   weight: "400",
 });
 
+const playfairDisplay = localFont({
+  src: "./fonts/playfair-display-latin.woff2",
+  variable: "--font-display",
+  display: "swap",
+  weight: "700",
+});
+
+const caveat = localFont({
+  src: "./fonts/caveat-latin.woff2",
+  variable: "--font-hand",
+  display: "swap",
+  weight: "400",
+});
+
 export const metadata: Metadata = {
   title: "tisebuilds / films",
   description: "Personal film diary from Letterboxd",
@@ -57,7 +71,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${inter.variable} ${jetbrainsMono.variable} ${dmSans.variable} ${instrumentSerif.variable} min-h-dvh min-h-screen antialiased`}
+        className={`${inter.variable} ${jetbrainsMono.variable} ${dmSans.variable} ${instrumentSerif.variable} ${playfairDisplay.variable} ${caveat.variable} min-h-dvh min-h-screen antialiased`}
         style={{ fontFamily: "var(--font-sans), system-ui, sans-serif" }}
       >
         {children}

@@ -1,4 +1,4 @@
-import { HomePolaroidGrid } from "@/components/HomePolaroidGrid";
+import { FilmDiary } from "@/components/FilmDiary";
 import { getFilms } from "@/lib/getFilms";
 
 export const revalidate = 21600;
@@ -16,7 +16,7 @@ export default async function Home() {
           {error}
         </p>
       ) : null}
-      <HomePolaroidGrid films={films} />
+      <FilmDiary films={films} />
     </>
   );
 }
