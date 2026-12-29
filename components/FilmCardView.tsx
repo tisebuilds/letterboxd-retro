@@ -441,9 +441,12 @@ export const FilmCardView = forwardRef<
   }, [reducedMotion, total, transition]);
 
   const positionLabel = useMemo(() => {
-    if (!total) return "00 / 00";
+    if (!total) return { current: "00", total: "00" };
     const shown = transition ? transition.toIndex : index;
-    return `${String(shown + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+    return {
+      current: String(shown + 1).padStart(2, "0"),
+      total: String(total).padStart(2, "0"),
+    };
   }, [index, total, transition]);
 
   if (!film) {
@@ -748,7 +751,11 @@ export const FilmCardView = forwardRef<
             <path d="m15 18-6-6 6-6" />
           </svg>
         </button>
-        <p className="card-counter">{positionLabel}</p>
+        <p className="card-counter">
+          <span>{positionLabel.current}</span>
+          <span className="card-counter-slash">/</span>
+          <span>{positionLabel.total}</span>
+        </p>
         <button
           type="button"
           className="card-nav-btn"

@@ -155,7 +155,7 @@ export function SharedZoomFlyer({
         </div>
         <div className="shared-zoom-face shared-zoom-back">
           <span className="shared-zoom-back-title">{title}</span>
-          <span className="shared-zoom-back-sign">- Tise</span>
+          <span className="shared-zoom-back-sign">Thank you for the movie, Tise</span>
         </div>
       </div>
     </div>

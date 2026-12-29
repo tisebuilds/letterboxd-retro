@@ -1,57 +1,87 @@
+"use client";
+
+import { useLayoutEffect, useRef } from "react";
 import type { Film } from "@/types/film";
 import { formatWatchedCaps } from "@/lib/cardDates";
 
-const HEART_PATH =
-  "M32 50.2 14.8 33.6c-4.7-4.6-4.8-12.1-.3-16.8 4.4-4.6 11.8-4.8 16.5-.4L32 17.5l1-1.1c4.7-4.4 12.1-4.2 16.5.4 4.5 4.7 4.4 12.2-.3 16.8L32 50.2z";
+const REVIEW_MAX_PX = 12;
+const REVIEW_MIN_PX = 8;
+const NOTE_MAX_PX = 13;
+const NOTE_MIN_PX = 11;
 
 function LikeStamp() {
   return (
     <span className="postcard-like-stamp" aria-label="Liked">
-      <svg viewBox="0 0 64 64" aria-hidden>
-        <circle
-          cx="32"
-          cy="32"
-          r="28.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.1"
-          strokeDasharray="2.4 1.5 7.5 1.8 3.2 1.2"
-        />
-        <circle
-          cx="32"
-          cy="32"
-          r="24.2"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="0.9"
-          opacity="0.7"
-        />
-        <path d={HEART_PATH} fill="currentColor" />
-        <circle cx="18" cy="20" r="1.1" fill="#f3eee4" opacity="0.55" />
-        <circle cx="46" cy="41" r="0.9" fill="#f3eee4" opacity="0.45" />
-        <circle cx="39" cy="16" r="0.7" fill="#f3eee4" opacity="0.4" />
-      </svg>
+      {/* eslint-disable-next-line @next/next/no-img-element -- local stamp artwork */}
+      <img src="/stamps/loved-by-tise-orange.png" alt="" draggable={false} />
     </span>
   );
 }
 
+function fitHandwriting(node: HTMLElement, maxPx: number, minPx: number) {
+  const parent = node.parentElement;
+  if (!parent) return;
+  const sign = parent.parentElement?.querySelector(".postcard-signoff");
+  let size = maxPx;
+  node.style.fontSize = `${size}px`;
+  node.style.lineHeight = "1.65";
+  parent.style.overflowY = "hidden";
+  const overflows = () => {
+    const textBox = node.getBoundingClientRect();
+    const bodyBox = parent.getBoundingClientRect();
+    const signTop = sign?.getBoundingClientRect().top ?? bodyBox.bottom;
+    return (
+      node.scrollHeight > parent.clientHeight + 1 ||
+      node.scrollWidth > parent.clientWidth + 1 ||
+      textBox.bottom > Math.min(bodyBox.bottom, signTop) - 8
+    );
+  };
+  while (size > minPx && overflows()) {
+    size -= 0.5;
+    node.style.fontSize = `${size}px`;
+  }
+  if (overflows()) node.style.lineHeight = "1.38";
+  if (overflows()) parent.style.overflowY = "auto";
+}
+
 export function PostcardBack({ film }: { film: Film }) {
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLParagraphElement>(null);
+
+  useLayoutEffect(() => {
+    const text = textRef.current;
+    const body = bodyRef.current;
+    if (!text || !body) return;
+    const maxPx = film.review ? REVIEW_MAX_PX : NOTE_MAX_PX;
+    const minPx = film.review ? REVIEW_MIN_PX : NOTE_MIN_PX;
+    const fit = () => fitHandwriting(text, maxPx, minPx);
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(body);
+    void document.fonts?.ready.then(fit);
+    return () => observer.disconnect();
+  }, [film.review]);
+
   return (
     <article className="postcard">
       <header className="postcard-head">
         <p className="postcard-type">{formatWatchedCaps(film.watchedDate)}</p>
+        {film.memberLike ? <LikeStamp /> : <span className="postcard-stamp-slot" aria-hidden />}
       </header>
-      {film.memberLike ? <LikeStamp /> : null}
 
-      <div className="postcard-body">
+      <div className="postcard-body" ref={bodyRef}>
         {film.review ? (
-          <p className="postcard-review">{film.review}</p>
+          <p className="postcard-review" ref={textRef}>
+            {film.review}
+          </p>
         ) : (
-          <p className="postcard-empty">No notes</p>
+          <p className="postcard-empty" ref={textRef}>
+            No notes
+          </p>
         )}
       </div>
 
-      <p className="postcard-signoff">- Tise</p>
+      <p className="postcard-signoff">Thank you for the movie, Tise</p>
     </article>
   );
 }
