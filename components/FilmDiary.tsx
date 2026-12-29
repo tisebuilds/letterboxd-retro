@@ -10,6 +10,7 @@ import {
 } from "@/components/HomePolaroidGrid";
 import { SharedZoomFlyer } from "@/components/SharedZoomFlyer";
 import { ViewSwitcher, type DiaryView } from "@/components/ViewSwitcher";
+import { SHOW_TICKET_VIEW } from "@/lib/viewFlags";
 import {
   prefersReducedMotion,
   waitFrames,
@@ -32,16 +33,35 @@ type Flight = {
   done: "card" | "gallery";
 };
 
-function viewFromHash(): DiaryView {
+function ticketRequested() {
+  if (typeof window === "undefined") return false;
+  const params = new URLSearchParams(window.location.search);
+  const viewParam = params.get("view")?.toLowerCase();
+  return (
+    window.location.hash === "#ticket" ||
+    viewParam === "ticket" ||
+    params.has("ticket")
+  );
+}
+
+function viewFromLocation(): DiaryView {
   if (typeof window === "undefined") return "gallery";
+  if (ticketRequested()) return SHOW_TICKET_VIEW ? "ticket" : "gallery";
   if (window.location.hash === "#card") return "card";
-  if (window.location.hash === "#ticket") return "ticket";
+  const viewParam = new URLSearchParams(window.location.search).get("view")?.toLowerCase();
+  if (viewParam === "card") return "card";
   return "gallery";
 }
 
 function writeHash(view: DiaryView) {
   const hash = view === "card" ? "#card" : view === "ticket" ? "#ticket" : "";
-  const url = `${window.location.pathname}${window.location.search}${hash}`;
+  const params = new URLSearchParams(window.location.search);
+  if (!SHOW_TICKET_VIEW && (params.get("view")?.toLowerCase() === "ticket" || params.has("ticket"))) {
+    params.delete("view");
+    params.delete("ticket");
+  }
+  const search = params.toString();
+  const url = `${window.location.pathname}${search ? `?${search}` : ""}${hash}`;
   window.history.replaceState(null, "", url);
 }
 
@@ -89,15 +109,17 @@ export function FilmDiary({ films }: { films: Film[] }) {
   }, []);
 
   useEffect(() => {
-    const initial = viewFromHash();
+    const initial = viewFromLocation();
     setView(initial);
     setCardMounted(initial === "card");
     setTicketMounted(initial === "ticket");
     setGridPhase(initial === "gallery" ? "live" : "parked");
     setTicketPhase(initial === "ticket" ? "live" : "parked");
+    if (!SHOW_TICKET_VIEW && ticketRequested()) writeHash("gallery");
     const onHash = () => {
       if (busyRef.current) return;
-      const next = viewFromHash();
+      const next = viewFromLocation();
+      if (!SHOW_TICKET_VIEW && ticketRequested()) writeHash("gallery");
       setView(next);
       setCardMounted(next === "card");
       setTicketMounted(next === "ticket");
@@ -246,7 +268,8 @@ export function FilmDiary({ films }: { films: Film[] }) {
   }, [films, lock, settleGallery, unlock, waitForFlight]);
 
   const changeView = useCallback(
-    (next: DiaryView) => {
+    (requested: DiaryView) => {
+      const next = !SHOW_TICKET_VIEW && requested === "ticket" ? "gallery" : requested;
       if (busyRef.current || next === viewRef.current) return;
       const current = viewRef.current;
 

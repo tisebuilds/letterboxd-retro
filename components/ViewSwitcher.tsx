@@ -1,5 +1,7 @@
 "use client";
 
+import { SHOW_TICKET_VIEW } from "@/lib/viewFlags";
+
 export type DiaryView = "ticket" | "card" | "gallery";
 
 export function ViewSwitcher({
@@ -39,18 +41,20 @@ export function ViewSwitcher({
         </svg>
         Card
       </button>
-      <button
-        type="button"
-        aria-pressed={view === "ticket"}
-        aria-label="Ticket"
-        onClick={() => onChange("ticket")}
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-          <path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5v2a1.5 1.5 0 0 0 0 3v2A1.5 1.5 0 0 1 18.5 16h-13A1.5 1.5 0 0 1 4 14.5v-2a1.5 1.5 0 0 0 0-3v-2Z" />
-          <path d="M9 6v10" strokeDasharray="1.6 1.8" />
-        </svg>
-        Ticket
-      </button>
+      {SHOW_TICKET_VIEW ? (
+        <button
+          type="button"
+          aria-pressed={view === "ticket"}
+          aria-label="Ticket"
+          onClick={() => onChange("ticket")}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+            <path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5v2a1.5 1.5 0 0 0 0 3v2A1.5 1.5 0 0 1 18.5 16h-13A1.5 1.5 0 0 1 4 14.5v-2a1.5 1.5 0 0 0 0-3v-2Z" />
+            <path d="M9 6v10" strokeDasharray="1.6 1.8" />
+          </svg>
+          Ticket
+        </button>
+      ) : null}
     </nav>
   );
 }
