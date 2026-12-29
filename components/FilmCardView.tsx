@@ -16,8 +16,16 @@ const SWIPE_PX = 45;
 // Flip to true to show the watched date under the stars on the card front.
 const showWatchedDate = false;
 
-export function FilmCardView({ films }: { films: Film[] }) {
-  const [index, setIndex] = useState(0);
+export function FilmCardView({
+  films,
+  initialIndex = 0,
+}: {
+  films: Film[];
+  initialIndex?: number;
+}) {
+  const [index, setIndex] = useState(() =>
+    films.length ? Math.min(Math.max(initialIndex, 0), films.length - 1) : 0
+  );
   const [flipped, setFlipped] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const cardRef = useRef<HTMLButtonElement>(null);

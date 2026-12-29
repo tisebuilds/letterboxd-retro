@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "next lint",
     "import-diary": "node scripts/import-letterboxd-export.mjs",
-    "fetch-reviews": "node scripts/fetch-letterboxd-reviews.mjs"
+    "fetch-reviews": "node scripts/fetch-letterboxd-reviews.mjs",
+    "fetch-ratings": "node scripts/fetch-letterboxd-ratings.mjs"
   },
   "dependencies": {
     "fast-xml-parser": "^5.2.0",

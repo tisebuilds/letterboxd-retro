@@ -7,4 +7,5 @@ export interface Film {
   memberRating: number | null;
   memberLike: boolean;
   review: string | null;
+  contentRating?: string | null;
 }

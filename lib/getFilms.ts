@@ -2,6 +2,7 @@ import { XMLParser } from "fast-xml-parser";
 import type { Film } from "@/types/film";
 import customImages from "@/data/custom-images.json";
 import diaryArchive from "@/data/diary.json";
+import ratingsCache from "@/data/letterboxd/ratings.json";
 import {
   extractReviewFromRssDescription,
   normalizeReview,
@@ -72,6 +73,14 @@ function normalizeTitle(title: string): string {
     .toLowerCase();
 }
 
+function contentRatingFor(film: Pick<Film, "filmTitle" | "filmYear">): string | null {
+  const ratings = (ratingsCache as { ratings?: Record<string, string | null> })
+    .ratings;
+  if (!ratings) return null;
+  const key = `${film.filmTitle.trim().toLowerCase()}::${film.filmYear}`;
+  return ratings[key] ?? null;
+}
+
 function entryKey(film: Pick<Film, "filmTitle" | "filmYear" | "watchedDate">) {
   return `${film.watchedDate}::${normalizeTitle(film.filmTitle)}::${film.filmYear}`;
 }
@@ -99,6 +108,7 @@ function archiveFilms(): Film[] {
     memberRating: film.memberRating,
     memberLike: film.memberLike,
     review: normalizeReview(film.review),
+    contentRating: contentRatingFor(film),
   }));
 }
 
@@ -194,6 +204,7 @@ async function fetchRssFilms(): Promise<Film[]> {
         memberRating,
         memberLike,
         review,
+        contentRating: contentRatingFor({ filmTitle, filmYear }),
       });
     }
 

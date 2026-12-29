@@ -1,6 +1,6 @@
 "use client";
 
-export type DiaryView = "gallery" | "card";
+export type DiaryView = "ticket" | "card" | "gallery";
 
 export function ViewSwitcher({
   view,
@@ -16,17 +16,15 @@ export function ViewSwitcher({
     >
       <button
         type="button"
-        aria-pressed={view === "gallery"}
-        aria-label="Grid"
-        onClick={() => onChange("gallery")}
+        aria-pressed={view === "ticket"}
+        aria-label="Ticket"
+        onClick={() => onChange("ticket")}
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-          <rect x="3" y="3" width="7" height="7" rx="1" />
-          <rect x="14" y="3" width="7" height="7" rx="1" />
-          <rect x="3" y="14" width="7" height="7" rx="1" />
-          <rect x="14" y="14" width="7" height="7" rx="1" />
+          <path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5v2a1.5 1.5 0 0 0 0 3v2A1.5 1.5 0 0 1 18.5 16h-13A1.5 1.5 0 0 1 4 14.5v-2a1.5 1.5 0 0 0 0-3v-2Z" />
+          <path d="M9 6v10" strokeDasharray="1.6 1.8" />
         </svg>
-        Grid
+        Ticket
       </button>
       <button
         type="button"
@@ -38,6 +36,20 @@ export function ViewSwitcher({
           <path d="M9 17h6" />
         </svg>
         Card
+      </button>
+      <button
+        type="button"
+        aria-pressed={view === "gallery"}
+        aria-label="Grid"
+        onClick={() => onChange("gallery")}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+        </svg>
+        Grid
       </button>
     </nav>
   );

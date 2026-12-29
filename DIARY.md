@@ -59,6 +59,12 @@ Letterboxd diary exports do not include review text. After importing, refresh re
 npm run fetch-reviews
 ```
 
+Ticket view badges use USA MPAA ratings cached from Letterboxd film pages. Refresh them with:
+
+```bash
+npm run fetch-ratings
+```
+
 Do not import `profile.csv`. It is not needed for the site.
 
 ## After updating the archive
@@ -76,6 +82,8 @@ Do not import `profile.csv`. It is not needed for the site.
 | `data/letterboxd/likes/films.csv` | Liked films, used for the like flag |
 | `data/letterboxd/posters.json` | Poster URL cache for re-imports |
 | `data/letterboxd/reviews.json` | Cached Letterboxd review text keyed by diary URI |
+| `data/letterboxd/ratings.json` | Cached USA MPAA ratings from Letterboxd film pages |
 | `data/custom-images.json` | Optional personal screencap overrides |
 | `scripts/import-letterboxd-export.mjs` | Rebuilds the archive from an export |
 | `scripts/fetch-letterboxd-reviews.mjs` | Pulls published reviews from Letterboxd diary pages |
+| `scripts/fetch-letterboxd-ratings.mjs` | Pulls USA MPAA certifications from Letterboxd film pages |
