@@ -23,10 +23,3 @@ export function formatWatchedStamp(iso: string): string {
 export function formatWatchedCaps(iso: string): string {
   return `WATCHED ${formatWatchedStamp(iso).toUpperCase()}`;
 }
-
-export function formatStarRating(rating: number | null): string | null {
-  if (rating == null) return null;
-  const full = Math.floor(rating);
-  const half = rating - full >= 0.5;
-  return `${"★".repeat(full)}${half ? "½" : ""}`;
-}

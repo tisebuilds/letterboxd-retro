@@ -1,14 +1,7 @@
 import type { Film } from "@/types/film";
-import {
-  formatStarRating,
-  formatWatchedCaps,
-  formatWatchedStamp,
-} from "@/lib/cardDates";
+import { formatWatchedCaps } from "@/lib/cardDates";
 
 export function PostcardBack({ film }: { film: Film }) {
-  const watched = formatWatchedStamp(film.watchedDate);
-  const stars = formatStarRating(film.memberRating);
-
   return (
     <article className="postcard">
       <header className="postcard-head">
@@ -19,10 +12,7 @@ export function PostcardBack({ film }: { film: Film }) {
         {film.review ? (
           <p className="postcard-review">{film.review}</p>
         ) : (
-          <div className="postcard-fallback">
-            {stars ? <p>Rated {stars}</p> : null}
-            <p>Watched {watched}</p>
-          </div>
+          <p className="postcard-empty">No notes</p>
         )}
       </div>
 
