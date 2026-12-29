@@ -22,7 +22,9 @@ function fitHandwriting(node: HTMLElement, maxPx: number, minPx: number) {
   const parent = node.parentElement;
   if (!parent) return;
   const sign = parent.parentElement?.querySelector(".postcard-signoff");
-  let size = maxPx;
+  node.style.fontSize = "";
+  const fittedMax = parseFloat(getComputedStyle(node).fontSize) || maxPx;
+  let size = fittedMax;
   node.style.fontSize = `${size}px`;
   node.style.lineHeight = "1.65";
   parent.style.overflowY = "hidden";
