@@ -475,8 +475,8 @@ body {
 
 .shared-zoom-back-sign {
   font-family: var(--font-card-hand), "Segoe Script", cursive;
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 8px;
+  line-height: 1.35;
 }
 
 .card-view.is-entering,
@@ -1132,8 +1132,8 @@ body {
   padding: 12px 8px 0;
   text-align: center;
   font-family: var(--font-card-hand), "Segoe Script", cursive;
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 8px;
+  line-height: 1.35;
   color: #3a332c;
   background: none;
 }
@@ -1199,6 +1199,10 @@ body {
 
   .postcard-body {
     margin-top: 18%;
+  }
+
+  .postcard-signoff {
+    white-space: nowrap;
   }
 }
 

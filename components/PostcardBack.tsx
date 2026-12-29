@@ -10,7 +10,7 @@ const NOTE_MAX_PX = 13;
 const NOTE_MIN_PX = 11;
 
 const HEART_PATH =
-  "M50 68.5 32.4 51.6c-5.2-5-5.3-13.2-.4-18.3 4.8-5 12.9-5.2 18-.5L50 33.2l1-1.1c5.1-4.7 13.2-4.5 18 .5 4.9 5.1 4.8 13.3-.4 18.3L50 68.5z";
+  "M50 63.4 37.2 51.2c-3.6-3.5-3.7-9.2-.3-12.7 3.4-3.5 8.9-3.6 12.4-.3L50 38.8l.4-.4c3.5-3.3 9-3.2 12.4.3 3.4 3.5 3.3 9.2-.3 12.7L50 63.4z";
 
 type StampTone = "rust" | "grey";
 
@@ -30,26 +30,26 @@ function LikeStamp({ tone = "rust" }: { tone?: StampTone }) {
         <defs>
           <path
             id={topArc}
-            d="M 17.2 50 A 32.8 32.8 0 0 0 82.8 50"
+            d="M 17.2 50 A 32.8 32.8 0 0 1 82.8 50"
             fill="none"
           />
           <path
             id={bottomArc}
-            d="M 82.8 50 A 32.8 32.8 0 0 0 17.2 50"
+            d="M 82.8 50 A 32.8 32.8 0 0 1 17.2 50"
             fill="none"
           />
-          <filter id={wear} x="-8%" y="-8%" width="116%" height="116%">
+          <filter id={wear} x="-6%" y="-6%" width="112%" height="112%">
             <feTurbulence
               type="fractalNoise"
-              baseFrequency="0.85"
-              numOctaves="3"
+              baseFrequency="0.9"
+              numOctaves="2"
               seed="7"
               result="grain"
             />
             <feDisplacementMap
               in="SourceGraphic"
               in2="grain"
-              scale="1.1"
+              scale="0.35"
               xChannelSelector="R"
               yChannelSelector="G"
             />
@@ -78,40 +78,37 @@ function LikeStamp({ tone = "rust" }: { tone?: StampTone }) {
               height="100"
               fill="black"
               filter={`url(#${ink})`}
-              opacity="0.38"
+              opacity="0.22"
             />
           </mask>
         </defs>
-        <g
-          fill="none"
-          stroke="currentColor"
-          filter={`url(#${wear})`}
-          mask={`url(#stamp-mask-${uid})`}
-        >
-          <circle
-            cx="50"
-            cy="50"
-            r="46.2"
-            strokeWidth="1.7"
-            strokeDasharray="0.9 1.55"
-            strokeLinecap="round"
-          />
-          <circle cx="50" cy="50" r="41.4" strokeWidth="1.35" />
-          <circle
-            cx="50"
-            cy="50"
-            r="23.6"
-            strokeWidth="1.15"
-            strokeDasharray="0.7 1.35"
-            strokeLinecap="round"
-          />
+        <g fill="none" stroke="currentColor" mask={`url(#stamp-mask-${uid})`}>
+          <g filter={`url(#${wear})`}>
+            <circle
+              cx="50"
+              cy="50"
+              r="46.4"
+              strokeWidth="1.55"
+              strokeDasharray="0.15 2.05"
+              strokeLinecap="round"
+            />
+            <circle cx="50" cy="50" r="41.2" strokeWidth="1.45" />
+            <circle
+              cx="50"
+              cy="50"
+              r="24.8"
+              strokeWidth="1.05"
+              strokeDasharray="0.15 1.85"
+              strokeLinecap="round"
+            />
+          </g>
           <text
             fill="currentColor"
             stroke="none"
             fontFamily="var(--font-sans), Inter, sans-serif"
-            fontSize="6.5"
+            fontSize="7.4"
             fontWeight="700"
-            letterSpacing="0.72"
+            letterSpacing="0.85"
           >
             <textPath href={`#${topArc}`} startOffset="50%" textAnchor="middle">
               LOVED BY TISE
@@ -121,16 +118,16 @@ function LikeStamp({ tone = "rust" }: { tone?: StampTone }) {
             fill="currentColor"
             stroke="none"
             fontFamily="var(--font-sans), Inter, sans-serif"
-            fontSize="6.5"
+            fontSize="7.4"
             fontWeight="700"
-            letterSpacing="0.72"
+            letterSpacing="0.85"
           >
             <textPath href={`#${bottomArc}`} startOffset="50%" textAnchor="middle">
               LOVED BY TISE
             </textPath>
           </text>
-          <circle cx="16.6" cy="50" r="1.15" fill="currentColor" stroke="none" />
-          <circle cx="83.4" cy="50" r="1.15" fill="currentColor" stroke="none" />
+          <circle cx="15.4" cy="50" r="1.2" fill="currentColor" stroke="none" />
+          <circle cx="84.6" cy="50" r="1.2" fill="currentColor" stroke="none" />
           <path d={HEART_PATH} fill="currentColor" stroke="none" />
         </g>
       </svg>
