@@ -646,19 +646,6 @@ body {
   color: rgba(255, 255, 255, 0.75);
 }
 
-.card-footer {
-  position: absolute;
-  z-index: 8;
-  bottom: 12px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font: 9px var(--font-mono), ui-monospace, monospace;
-  color: rgba(255, 255, 255, 0.38);
-  letter-spacing: 0.04em;
-  pointer-events: none;
-}
-
 .card-empty {
   position: absolute;
   inset: 0;

@@ -199,7 +199,6 @@ export function FilmCardView({ films }: { films: Film[] }) {
           </svg>
         </button>
       </div>
-      <p className="card-footer">tisewatched</p>
       <p className="sr-only" aria-live="polite">
         {film.filmTitle} ({film.filmYear}), {formatWatchedCaps(film.watchedDate).toLowerCase()}
         {flipped ? ". Showing the note." : ". Showing the poster."}
