@@ -11,7 +11,7 @@ export function formatDiaryDate(iso: string): string {
     .toLowerCase();
 }
 
-/** Polaroid footer: MM-DD-YYYY (US numeric), noon parse avoids TZ shift on YYYY-MM-DD. */
+/** Polaroid footer: MM/DD/YYYY (US numeric), noon parse avoids TZ shift on YYYY-MM-DD. */
 export function formatPolaroidDate(iso: string): string {
   if (!iso) return "";
   const d = new Date(`${iso}T12:00:00`);
@@ -19,5 +19,5 @@ export function formatPolaroidDate(iso: string): string {
   const mm = String(d.getMonth() + 1).padStart(2, "0");
   const dd = String(d.getDate()).padStart(2, "0");
   const yyyy = String(d.getFullYear());
-  return `${mm}-${dd}-${yyyy}`;
+  return `${mm}/${dd}/${yyyy}`;
 }

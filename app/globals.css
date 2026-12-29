@@ -1075,20 +1075,13 @@ body {
   width: 18%;
   aspect-ratio: 1;
   flex: none;
-  color: #b8432f;
-  opacity: 0.96;
   pointer-events: none;
   background: none;
-  mix-blend-mode: multiply;
   transform: rotate(-11deg);
   transform-origin: center;
 }
 
-.postcard-like-stamp.is-grey {
-  color: #6f6a64;
-}
-
-.postcard-like-stamp svg {
+.postcard-like-stamp img {
   display: block;
   width: 100%;
   height: 100%;
