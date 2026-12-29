@@ -1440,6 +1440,42 @@ body {
 }
 
 @media (max-width: 760px) {
+  .card-stage {
+    inset: 64px 14px 78px;
+  }
+
+  .card-flip,
+  .card-deck {
+    --card-w: min(78vw, calc((100dvh - 232px) * 2 / 3));
+    width: var(--card-w);
+    height: calc(var(--card-w) * 3 / 2);
+    max-width: none;
+    max-height: none;
+  }
+
+  .postcard {
+    container-type: inline-size;
+    padding: 6.9cqw 6.9cqw 6.1cqw;
+  }
+
+  .postcard-type {
+    font-size: 3.9cqw;
+  }
+
+  .postcard-review,
+  .postcard-empty {
+    font-size: 5.3cqw;
+  }
+
+  .postcard-empty {
+    font-size: 5.6cqw;
+  }
+
+  .postcard-signoff {
+    padding-top: 4.6cqw;
+    font-size: 3.5cqw;
+  }
+
   .view-switcher {
     width: calc(100% - 28px);
     max-width: 360px;
@@ -1476,17 +1512,8 @@ body {
 }
 
 @media (max-height: 740px) and (max-width: 760px) {
-  .card-flip {
-    height: 36dvh;
-  }
-
-  .card-deck {
-    height: 36dvh;
-    width: min(72vw, calc(36dvh * 2 / 3));
-  }
-
   .card-title {
-    margin-top: 18px;
+    margin-top: 16px;
     font-size: 16px;
   }
 }
