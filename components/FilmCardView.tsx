@@ -17,8 +17,8 @@ import { LetterboxdStars } from "@/components/LetterboxdStars";
 import { PostcardBack } from "@/components/PostcardBack";
 import { rectFromDom, type ZoomRect } from "@/lib/sharedZoom";
 
-const SWIPE_MS = 280;
-const SPRING_MS = 220;
+const DECK_MS = 300;
+const SPRING_MS = 240;
 const DRAG_START_PX = 8;
 const SWIPE_PX = 56;
 const SWIPE_VELOCITY = 0.45;
@@ -31,7 +31,7 @@ export type FilmCardHandle = {
   settleMotion: () => void;
 };
 
-type SwipeTransition = {
+type DeckTransition = {
   dir: 1 | -1;
   fromIndex: number;
   toIndex: number;
@@ -39,8 +39,44 @@ type SwipeTransition = {
   fromFlipped: boolean;
 };
 
+type Pose = {
+  x: number;
+  y: number;
+  r: number;
+  s: number;
+  o: number;
+};
+
+const STACK: Pose[] = [
+  { x: 0, y: 0, r: 0, s: 1, o: 1 },
+  { x: 7, y: 8, r: 2.4, s: 0.965, o: 1 },
+  { x: 13, y: 15, r: 4.2, s: 0.93, o: 1 },
+];
+
 function wrapIndex(index: number, total: number) {
   return ((index % total) + total) % total;
+}
+
+function poseTransform(pose: Pose) {
+  return `translate(${pose.x}px, ${pose.y}px) rotate(${pose.r}deg) scale(${pose.s})`;
+}
+
+function dragPose(dx: number): Pose {
+  const lift = Math.min(18, Math.abs(dx) * 0.06);
+  return {
+    x: dx,
+    y: -lift,
+    r: Math.max(-12, Math.min(12, dx * 0.045)),
+    s: 1,
+    o: 1,
+  };
+}
+
+function flickPose(dir: 1 | -1, width: number): Pose {
+  const travel = Math.max(width * 1.15, 280);
+  return dir === 1
+    ? { x: -travel, y: -22, r: -14, s: 1.02, o: 0 }
+    : { x: -travel, y: -16, r: -12, s: 1.02, o: 0 };
 }
 
 function CardFace({
@@ -146,12 +182,12 @@ export const FilmCardView = forwardRef<
   const [reducedMotion, setReducedMotion] = useState(false);
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const [transition, setTransition] = useState<SwipeTransition | null>(null);
+  const [transition, setTransition] = useState<DeckTransition | null>(null);
   const [springing, setSpringing] = useState(false);
 
   const cardRef = useRef<HTMLButtonElement>(null);
-  const outgoingRef = useRef<HTMLButtonElement>(null);
-  const incomingRef = useRef<HTMLButtonElement>(null);
+  const deckRef = useRef<HTMLDivElement>(null);
+  const slotRefs = useRef(new Map<number, HTMLDivElement>());
   const indexRef = useRef(index);
   const flippedRef = useRef(flipped);
   const transitionRef = useRef(transition);
@@ -203,18 +239,17 @@ export const FilmCardView = forwardRef<
     if (nextDir && interactiveRef.current) {
       const fromIndex = current.toIndex;
       const toIndex = wrapIndex(fromIndex + nextDir, films.length);
-      const next: SwipeTransition = {
+      setTransition({
         dir: nextDir,
         fromIndex,
         toIndex,
         fromX: 0,
         fromFlipped: false,
-      };
-      setTransition(next);
+      });
       window.clearTimeout(animTimer.current);
       animTimer.current = window.setTimeout(
         finishTransition,
-        reducedRef.current ? 180 : SWIPE_MS
+        reducedRef.current ? 180 : DECK_MS
       );
     }
   }, [films.length]);
@@ -228,20 +263,6 @@ export const FilmCardView = forwardRef<
       }
       const fromIndex = indexRef.current;
       const toIndex = wrapIndex(fromIndex + dir, total);
-      if (reducedRef.current) {
-        setFlipped(false);
-        setDragX(0);
-        setTransition({
-          dir,
-          fromIndex,
-          toIndex,
-          fromX: 0,
-          fromFlipped: flippedRef.current,
-        });
-        window.clearTimeout(animTimer.current);
-        animTimer.current = window.setTimeout(finishTransition, 180);
-        return;
-      }
       setFlipped(false);
       setDragging(false);
       setSpringing(false);
@@ -250,11 +271,14 @@ export const FilmCardView = forwardRef<
         dir,
         fromIndex,
         toIndex,
-        fromX,
+        fromX: reducedRef.current ? 0 : fromX,
         fromFlipped: flippedRef.current,
       });
       window.clearTimeout(animTimer.current);
-      animTimer.current = window.setTimeout(finishTransition, SWIPE_MS);
+      animTimer.current = window.setTimeout(
+        finishTransition,
+        reducedRef.current ? 180 : DECK_MS
+      );
     },
     [finishTransition, total]
   );
@@ -360,50 +384,61 @@ export const FilmCardView = forwardRef<
 
   useEffect(() => {
     if (!transition || reducedMotion) return;
-    const outgoing = outgoingRef.current;
-    const incoming = incomingRef.current;
-    if (!outgoing || !incoming) return;
-
-    const dir = transition.dir;
-    const fromX = transition.fromX;
-    const outX = dir === 1 ? -Math.max(window.innerWidth * 0.42, 220) : Math.max(window.innerWidth * 0.42, 220);
-    const inFrom = dir === 1 ? Math.max(window.innerWidth * 0.38, 200) : -Math.max(window.innerWidth * 0.38, 200);
-    const outRot = dir === 1 ? -8 : 8;
-    const inRot = dir === 1 ? 7 : -7;
+    const deck = slotRefs.current;
+    const width = deckRef.current?.offsetWidth ?? 280;
     const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
+    const animations: Animation[] = [];
 
-    const outAnim = outgoing.animate(
-      [
-        {
-          transform: `translateX(${fromX}px) rotate(${fromX * 0.035}deg)`,
-          opacity: 1,
-        },
-        {
-          transform: `translateX(${outX}px) rotate(${outRot}deg)`,
-          opacity: 0,
-        },
-      ],
-      { duration: SWIPE_MS, easing, fill: "forwards" }
-    );
-    const inAnim = incoming.animate(
-      [
-        {
-          transform: `translateX(${fromX === 0 ? inFrom : fromX + (dir === 1 ? incoming.offsetWidth + 36 : -(incoming.offsetWidth + 36))}px) rotate(${fromX === 0 ? inRot : inRot * 0.4}deg)`,
-          opacity: fromX === 0 ? 0.35 : 0.85,
-        },
-        {
-          transform: "translateX(0px) rotate(0deg)",
-          opacity: 1,
-        },
-      ],
-      { duration: SWIPE_MS, easing, fill: "forwards" }
-    );
+    const play = (filmIndex: number, from: Pose, to: Pose, z: number) => {
+      const node = deck.get(filmIndex);
+      if (!node) return;
+      node.style.zIndex = String(z);
+      animations.push(
+        node.animate(
+          [
+            { transform: poseTransform(from), opacity: from.o },
+            { transform: poseTransform(to), opacity: to.o },
+          ],
+          { duration: DECK_MS, easing, fill: "forwards" }
+        )
+      );
+    };
+
+    const from = transition.fromIndex;
+    if (transition.dir === 1) {
+      const startTop =
+        transition.fromX === 0 ? STACK[0] : dragPose(transition.fromX);
+      play(from, startTop, flickPose(1, width), 6);
+      play(wrapIndex(from + 1, total), STACK[1], STACK[0], 5);
+      if (total > 2) play(wrapIndex(from + 2, total), STACK[2], STACK[1], 3);
+      if (total > 3) {
+        play(
+          wrapIndex(from + 3, total),
+          { ...STACK[2], o: 0 },
+          STACK[2],
+          2
+        );
+      }
+    } else {
+      const startTop =
+        transition.fromX === 0 ? STACK[0] : dragPose(transition.fromX);
+      play(transition.toIndex, flickPose(-1, width), STACK[0], 6);
+      play(from, startTop, STACK[1], 4);
+      if (total > 2) play(wrapIndex(from + 1, total), STACK[1], STACK[2], 3);
+      if (total > 3) {
+        play(
+          wrapIndex(from + 2, total),
+          STACK[2],
+          { ...STACK[2], o: 0 },
+          1
+        );
+      }
+    }
 
     return () => {
-      outAnim.cancel();
-      inAnim.cancel();
+      animations.forEach((animation) => animation.cancel());
     };
-  }, [reducedMotion, transition]);
+  }, [reducedMotion, total, transition]);
 
   const positionLabel = useMemo(() => {
     if (!total) return "00 / 00";
@@ -419,33 +454,43 @@ export const FilmCardView = forwardRef<
     );
   }
 
+  const shownIndex = transition ? transition.toIndex : index;
+  const shownFilm = films[shownIndex] ?? film;
   const outgoingFilm = transition ? films[transition.fromIndex] ?? null : null;
-  const incomingFilm = transition ? films[transition.toIndex] ?? film : film;
-  const dragDir: 1 | -1 | 0 = dragging || springing ? (dragX < 0 ? 1 : dragX > 0 ? -1 : 0) : 0;
-  const peekFilm =
-    !transition && dragDir !== 0 ? films[wrapIndex(index + dragDir, total)] ?? null : null;
+  const dragActive = !transition && (dragging || springing);
   const dragProgress = Math.min(1, Math.abs(dragX) / 180);
-  const currentStyle: CSSProperties | undefined =
-    !transition && (dragging || springing)
-      ? {
-          transform: `translateX(${dragX}px) rotate(${Math.max(-7, Math.min(7, dragX * 0.035))}deg)`,
-          opacity: 1 - dragProgress * 0.28,
-          transition: springing
-            ? `transform ${SPRING_MS}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${SPRING_MS}ms ease`
-            : "none",
-        }
-      : undefined;
-  const peekStyle: CSSProperties | undefined = peekFilm
-    ? {
-        transform: `translateX(${
-          dragX + (dragDir === 1 ? 1 : -1) * ((cardRef.current?.offsetWidth ?? 260) + 36)
-        }px) rotate(${(dragDir === 1 ? 7 : -7) * (1 - dragProgress)}deg)`,
-        opacity: 0.35 + dragProgress * 0.65,
-        transition: springing
-          ? `transform ${SPRING_MS}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${SPRING_MS}ms ease`
-          : "none",
+
+  const stackIndexes = (() => {
+    const indexes: number[] = [];
+    const push = (filmIndex: number) => {
+      if (!indexes.includes(filmIndex)) indexes.push(filmIndex);
+    };
+    if (!transition || reducedMotion) {
+      const base = transition ? transition.fromIndex : index;
+      for (let depth = 0; depth < Math.min(3, total); depth++) {
+        push(wrapIndex(base + depth, total));
       }
-    : undefined;
+      return indexes;
+    }
+    if (transition.dir === 1) {
+      for (let depth = 0; depth < Math.min(4, total); depth++) {
+        push(wrapIndex(transition.fromIndex + depth, total));
+      }
+      return indexes;
+    }
+    push(transition.toIndex);
+    for (let depth = 0; depth < Math.min(3, total); depth++) {
+      push(wrapIndex(transition.fromIndex + depth, total));
+    }
+    return indexes;
+  })();
+
+  const restDepth = (filmIndex: number) => {
+    const base = transition && reducedMotion ? transition.fromIndex : index;
+    if (transition && !reducedMotion) return null;
+    const depth = wrapIndex(filmIndex - base, total);
+    return depth <= 2 ? depth : null;
+  };
 
   return (
     <main
@@ -462,9 +507,9 @@ export const FilmCardView = forwardRef<
         </div>
       ) : null}
       <div className={`card-ambient${transition ? " is-incoming" : ""}`} aria-hidden>
-        {incomingFilm.image ? (
+        {shownFilm.image ? (
           // eslint-disable-next-line @next/next/no-img-element -- remote Letterboxd posters
-          <img src={incomingFilm.image} alt="" />
+          <img src={shownFilm.image} alt="" />
         ) : null}
       </div>
       <div className="card-frame" aria-hidden />
@@ -545,47 +590,135 @@ export const FilmCardView = forwardRef<
           animTimer.current = window.setTimeout(() => setSpringing(false), SPRING_MS);
         }}
       >
-        <div className="card-deck">
-          {outgoingFilm ? (
-            <CardFace
-              film={outgoingFilm}
-              flipped={transition?.fromFlipped ?? false}
-              reducedMotion={reducedMotion}
-              interactive={false}
-              buttonRef={outgoingRef}
-              className="is-outgoing"
-            />
-          ) : null}
-          {peekFilm ? (
-            <CardFace
-              film={peekFilm}
-              flipped={false}
-              reducedMotion={reducedMotion}
-              interactive={false}
-              className="is-peek"
-              style={peekStyle}
-            />
-          ) : null}
-          <CardFace
-            key={`face-${transition ? transition.toIndex : index}`}
-            film={incomingFilm}
-            flipped={transition ? false : flipped}
-            reducedMotion={reducedMotion}
-            interactive={interactive && !transition}
-            buttonRef={(node) => {
-              cardRef.current = node;
-              incomingRef.current = node;
-            }}
-            className={transition ? "is-incoming" : undefined}
-            style={currentStyle}
-            onFlip={() => {
-              if (skipClickRef.current) {
-                skipClickRef.current = false;
-                return;
+        <div className="card-deck" ref={deckRef}>
+          {stackIndexes.map((filmIndex) => {
+            const depth = restDepth(filmIndex);
+            const isTop =
+              (!transition && filmIndex === index) ||
+              (!!transition && reducedMotion && filmIndex === transition.fromIndex);
+            const pose = depth == null ? STACK[0] : STACK[depth];
+            const topDrag = isTop && dragActive ? dragPose(dragX) : null;
+            const underRise =
+              !transition &&
+              dragActive &&
+              dragX < 0 &&
+              filmIndex === wrapIndex(index + 1, total)
+                ? {
+                    ...STACK[1],
+                    x: STACK[1].x * (1 - dragProgress),
+                    y: STACK[1].y * (1 - dragProgress),
+                    r: STACK[1].r * (1 - dragProgress),
+                    s: STACK[1].s + (1 - STACK[1].s) * dragProgress,
+                  }
+                : null;
+            let slotPose = topDrag ?? underRise ?? pose;
+            let zIndex = isTop ? 4 : 4 - (depth ?? 1);
+            if (transition && !reducedMotion) {
+              if (transition.dir === 1) {
+                if (filmIndex === transition.fromIndex) {
+                  slotPose =
+                    transition.fromX === 0 ? STACK[0] : dragPose(transition.fromX);
+                  zIndex = 6;
+                } else if (filmIndex === wrapIndex(transition.fromIndex + 1, total)) {
+                  slotPose = STACK[1];
+                  zIndex = 5;
+                } else if (filmIndex === wrapIndex(transition.fromIndex + 2, total)) {
+                  slotPose = STACK[2];
+                  zIndex = 3;
+                } else {
+                  slotPose = { ...STACK[2], o: 0 };
+                  zIndex = 2;
+                }
+              } else if (filmIndex === transition.toIndex) {
+                slotPose = flickPose(-1, deckRef.current?.offsetWidth ?? 280);
+                zIndex = 6;
+              } else if (filmIndex === transition.fromIndex) {
+                slotPose =
+                  transition.fromX === 0 ? STACK[0] : dragPose(transition.fromX);
+                zIndex = 4;
+              } else if (filmIndex === wrapIndex(transition.fromIndex + 1, total)) {
+                slotPose = STACK[1];
+                zIndex = 3;
+              } else {
+                slotPose = STACK[2];
+                zIndex = 1;
               }
-              toggleFlip();
-            }}
-          />
+            }
+            const slotStyle: CSSProperties = {
+              transform: poseTransform(slotPose),
+              opacity: slotPose.o,
+              zIndex,
+              transition: springing
+                ? `transform ${SPRING_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`
+                : "none",
+            };
+            const cardFilm = films[filmIndex];
+            if (!cardFilm) return null;
+            const topInteractive = interactive && !transition && filmIndex === index;
+            return (
+              <div
+                key={cardFilm.guid}
+                ref={(node) => {
+                  if (node) slotRefs.current.set(filmIndex, node);
+                  else slotRefs.current.delete(filmIndex);
+                }}
+                className={`card-deck-slot${
+                  isTop || (transition && !reducedMotion && filmIndex === transition.toIndex)
+                    ? " is-top"
+                    : ""
+                }${
+                  transition && filmIndex === transition.fromIndex && transition.dir === 1
+                    ? " is-flinging"
+                    : ""
+                }${
+                  transition && filmIndex === transition.toIndex && transition.dir === -1
+                    ? " is-flinging"
+                    : ""
+                }`}
+                style={slotStyle}
+                aria-hidden={!topInteractive}
+              >
+                <CardFace
+                  film={cardFilm}
+                  flipped={topInteractive ? flipped : transition?.fromIndex === filmIndex ? transition.fromFlipped : false}
+                  reducedMotion={reducedMotion}
+                  interactive={topInteractive}
+                  buttonRef={!transition && filmIndex === index ? cardRef : undefined}
+                  className={
+                    transition && reducedMotion && filmIndex === transition.fromIndex
+                      ? "is-outgoing"
+                      : undefined
+                  }
+                  onFlip={() => {
+                    if (skipClickRef.current) {
+                      skipClickRef.current = false;
+                      return;
+                    }
+                    toggleFlip();
+                  }}
+                />
+              </div>
+            );
+          })}
+          {transition && reducedMotion && films[transition.toIndex] ? (
+            <div
+              className="card-deck-slot is-top is-reduced-incoming"
+              style={{
+                transform: poseTransform(STACK[0]),
+                opacity: 0,
+                zIndex: 7,
+              }}
+              aria-hidden
+            >
+              <CardFace
+                film={films[transition.toIndex]}
+                flipped={false}
+                reducedMotion={reducedMotion}
+                interactive={false}
+                className="is-incoming"
+              />
+            </div>
+          ) : null}
         </div>
 
         <div className="card-meta-stack">
@@ -597,7 +730,7 @@ export const FilmCardView = forwardRef<
             />
           ) : null}
           <CardMeta
-            film={incomingFilm}
+            film={shownFilm}
             flipped={transition ? false : flipped}
             className={transition ? "is-incoming" : undefined}
           />
@@ -628,8 +761,8 @@ export const FilmCardView = forwardRef<
         </button>
       </div>
       <p className="sr-only" aria-live="polite">
-        {incomingFilm.filmTitle} ({incomingFilm.filmYear}),{" "}
-        {formatWatchedCaps(incomingFilm.watchedDate).toLowerCase()}
+        {shownFilm.filmTitle} ({shownFilm.filmYear}),{" "}
+        {formatWatchedCaps(shownFilm.watchedDate).toLowerCase()}
         {!transition && flipped ? ". Showing the note." : ". Showing the poster."}
       </p>
     </main>

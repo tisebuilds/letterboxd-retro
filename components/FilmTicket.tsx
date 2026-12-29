@@ -40,20 +40,20 @@ export function FilmTicket({ film }: { film: Film }) {
 
   const tiltOn = hoverEnabled && !reduceMotion;
   const rotateX = useSpring(
-    useTransform(my, (v) => (tiltOn ? -v * 22 : 0)),
+    useTransform(my, (v) => (tiltOn ? -v * 11 : 0)),
     SPRING
   );
   const rotateY = useSpring(
-    useTransform(mx, (v) => (tiltOn ? v * 22 : 0)),
+    useTransform(mx, (v) => (tiltOn ? v * 11 : 0)),
     SPRING
   );
   const scale = useSpring(
-    useTransform(hoverT, (t) => 1 + t * (tiltOn ? 0.035 : 0)),
+    useTransform(hoverT, (t) => 1 + t * (tiltOn ? 0.0175 : 0)),
     SPRING
   );
-  const shadowY = useSpring(useTransform(hoverT, [0, 1], [18, 26]), SPRING);
-  const shadowBlur = useSpring(useTransform(hoverT, [0, 1], [40, 52]), SPRING);
-  const shadowAlpha = useSpring(useTransform(hoverT, [0, 1], [0.38, 0.46]), SPRING);
+  const shadowY = useSpring(useTransform(hoverT, [0, 1], [18, 22]), SPRING);
+  const shadowBlur = useSpring(useTransform(hoverT, [0, 1], [40, 46]), SPRING);
+  const shadowAlpha = useSpring(useTransform(hoverT, [0, 1], [0.38, 0.42]), SPRING);
   const boxShadow = useMotionTemplate`0 ${shadowY}px ${shadowBlur}px rgba(0, 0, 0, ${shadowAlpha})`;
 
   const resetTilt = useCallback(() => {
