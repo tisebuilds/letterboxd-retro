@@ -1011,8 +1011,13 @@ body {
   min-width: 82px;
   text-align: center;
   font: 11px var(--font-mono), ui-monospace, monospace;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.05em;
   color: rgba(255, 255, 255, 0.75);
+}
+
+.card-counter-slash {
+  margin: 0 0.35em;
+  letter-spacing: 0;
 }
 
 .card-empty {

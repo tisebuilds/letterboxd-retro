@@ -13,7 +13,7 @@ function LikeStamp() {
   return (
     <span className="postcard-like-stamp" aria-label="Liked">
       {/* eslint-disable-next-line @next/next/no-img-element -- local stamp artwork */}
-      <img src="/stamps/loved-by-tise-red.png" alt="" draggable={false} />
+      <img src="/stamps/loved-by-tise-orange.png" alt="" draggable={false} />
     </span>
   );
 }
