@@ -10,7 +10,7 @@ import {
 import type { Film } from "@/types/film";
 import { FilmTicket } from "@/components/FilmTicket";
 
-const GAP = 18;
+const GAP = 36;
 const INSET = 28;
 const DRAG_CLICK_PX = 6;
 const OVERSCAN = 3;
