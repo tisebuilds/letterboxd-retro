@@ -13,6 +13,8 @@ import { LetterboxdStars } from "@/components/LetterboxdStars";
 import { PostcardBack } from "@/components/PostcardBack";
 
 const SWIPE_PX = 45;
+// Flip to true to show the watched date under the stars on the card front.
+const showWatchedDate = false;
 
 export function FilmCardView({ films }: { films: Film[] }) {
   const [index, setIndex] = useState(0);
@@ -172,7 +174,9 @@ export function FilmCardView({ films }: { films: Film[] }) {
           </h1>
           <p className="card-year">{film.filmYear}</p>
           <LetterboxdStars rating={film.memberRating} />
-          <p className="card-date">{formatWatchedCaps(film.watchedDate)}</p>
+          <p className="card-date" hidden={!showWatchedDate}>
+            {formatWatchedCaps(film.watchedDate)}
+          </p>
         </div>
       </div>
 

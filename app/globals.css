@@ -512,7 +512,8 @@ body {
 
 .card-flip-back {
   transform: rotateY(180deg);
-  background: #f4efe4;
+  background: #f3eee4;
+  isolation: isolate;
 }
 
 .card-flip.is-reduced .card-flip-inner {
@@ -603,6 +604,10 @@ body {
   color: rgba(255, 255, 255, 0.78);
 }
 
+.card-date[hidden] {
+  display: none;
+}
+
 .card-nav {
   position: absolute;
   z-index: 8;
@@ -659,14 +664,13 @@ body {
   flex-direction: column;
   width: 100%;
   height: 100%;
-  padding: 16px 16px 14px;
+  padding: 18px 18px 16px;
   overflow: hidden;
   border-radius: 12px;
   color: #3b342c;
   text-align: left;
-  background:
-    radial-gradient(ellipse at 18% 12%, rgba(255, 255, 255, 0.7), transparent 42%),
-    linear-gradient(180deg, #f7f2e8 0%, #efe6d6 100%);
+  isolation: isolate;
+  background: #f3eee4;
   box-shadow: inset 0 0 0 1px rgba(120, 96, 64, 0.08);
 }
 
@@ -674,10 +678,9 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  opacity: 0.18;
+  opacity: 0.14;
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
 }
 
 .postcard-head,
@@ -685,61 +688,26 @@ body {
 .postcard-signoff {
   position: relative;
   z-index: 1;
+  background: none;
 }
 
 .postcard-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
+  display: block;
 }
 
 .postcard-type {
-  max-width: 62%;
+  margin: 0;
   font: 500 9px/1.45 var(--font-mono), ui-monospace, monospace;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #6d645a;
-}
-
-.postcard-stamp {
-  width: 62px;
-  height: 62px;
-  flex: none;
-  color: #5c5148;
-}
-
-.postcard-stamp circle {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-}
-
-.postcard-stamp-ring {
-  fill: currentColor;
-  font-size: 8.5px;
-  letter-spacing: 1.4px;
-  font-family: var(--font-mono), ui-monospace, monospace;
-}
-
-.postcard-stamp-year,
-.postcard-stamp-mark {
-  fill: currentColor;
-  font-family: var(--font-mono), ui-monospace, monospace;
-}
-
-.postcard-stamp-year {
-  font-size: 11px;
-}
-
-.postcard-stamp-mark {
-  font-size: 10px;
+  background: none;
 }
 
 .postcard-body {
   flex: 1;
   min-height: 0;
-  margin-top: 18px;
+  margin-top: 22px;
   overflow: auto;
   padding-right: 4px;
 }
@@ -751,6 +719,7 @@ body {
   line-height: 1.28;
   color: #3a332c;
   white-space: pre-wrap;
+  background: none;
 }
 
 .postcard-fallback p + p {
@@ -758,11 +727,14 @@ body {
 }
 
 .postcard-signoff {
-  margin-top: 10px;
+  margin: 14px 0 0;
+  padding: 0;
   text-align: center;
   font-family: var(--font-hand), "Segoe Script", cursive;
   font-size: 26px;
-  color: #4a4036;
+  line-height: 1.2;
+  color: #3a332c;
+  background: none;
 }
 
 @media (min-width: 761px) {
@@ -816,12 +788,11 @@ body {
   }
 
   .postcard {
-    padding: 20px 20px 16px;
+    padding: 22px 22px 18px;
   }
 
-  .postcard-stamp {
-    width: 74px;
-    height: 74px;
+  .postcard-body {
+    margin-top: 26px;
   }
 }
 
