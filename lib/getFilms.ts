@@ -2,6 +2,10 @@ import { XMLParser } from "fast-xml-parser";
 import type { Film } from "@/types/film";
 import customImages from "@/data/custom-images.json";
 import diaryArchive from "@/data/diary.json";
+import {
+  extractReviewFromRssDescription,
+  normalizeReview,
+} from "@/lib/reviewText";
 
 const RSS_URL = "https://letterboxd.com/teeshay24/rss/";
 const REVALIDATE_SECONDS = 21600;
@@ -94,6 +98,7 @@ function archiveFilms(): Film[] {
     filmYear: film.filmYear,
     memberRating: film.memberRating,
     memberLike: film.memberLike,
+    review: normalizeReview(film.review),
   }));
 }
 
@@ -119,6 +124,7 @@ function mergeArchiveWithRss(archive: Film[], rssFilms: Film[]): Film[] {
       image: resolveImage(film, rss.image),
       memberRating: rss.memberRating ?? film.memberRating,
       memberLike: rss.memberLike,
+      review: rss.review ?? film.review,
     };
   });
 
@@ -177,6 +183,7 @@ async function fetchRssFilms(): Promise<Film[]> {
       const filmYear = textContent(item["lbd_filmYear"]);
       const memberRating = parseMemberRating(item);
       const memberLike = textContent(item["lbd_memberLike"]) === "Yes";
+      const review = desc ? extractReviewFromRssDescription(desc) : null;
 
       films.push({
         guid,
@@ -186,6 +193,7 @@ async function fetchRssFilms(): Promise<Film[]> {
         filmYear,
         memberRating,
         memberLike,
+        review,
       });
     }
 

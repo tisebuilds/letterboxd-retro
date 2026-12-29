@@ -139,7 +139,13 @@ type TileRef = {
   key: string;
 };
 
-export function HomePolaroidGrid({ films }: { films: Film[] }) {
+export function HomePolaroidGrid({
+  films,
+  keyboardEnabled = true,
+}: {
+  films: Film[];
+  keyboardEnabled?: boolean;
+}) {
   const [columnCount, setColumnCount] = useState(DEFAULT_COLS);
 
   const { TOTAL_W, TOTAL_H, bases } = useMemo(
@@ -455,6 +461,7 @@ export function HomePolaroidGrid({ films }: { films: Film[] }) {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (!keyboardEnabled) return;
       if (e.code !== "Space") return;
       if (e.defaultPrevented) return;
       if (
@@ -486,7 +493,7 @@ export function HomePolaroidGrid({ films }: { films: Film[] }) {
         burstTimeoutRef.current = null;
       }
     };
-  }, [triggerRevealAction]);
+  }, [keyboardEnabled, triggerRevealAction]);
 
   const showQuote = polaroidsHidden && !burstActive;
   const showSpaceHint =

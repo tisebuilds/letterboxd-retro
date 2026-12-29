@@ -320,3 +320,557 @@ body {
     transition: none;
   }
 }
+
+/* View switcher */
+.view-switcher {
+  position: fixed;
+  z-index: 60;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(18, 18, 20, 0.62);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+
+.view-switcher button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+}
+
+.view-switcher button:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.view-switcher button[aria-pressed="true"] {
+  background: #f3f0e9;
+  color: #171717;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.view-switcher svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Card view */
+.card-view {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #101214;
+  color: #f4f1eb;
+  isolation: isolate;
+}
+
+.card-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background: #171b1b;
+}
+
+.card-ambient img {
+  position: absolute;
+  inset: -50px;
+  width: calc(100% + 100px);
+  height: calc(100% + 100px);
+  max-width: none;
+  object-fit: cover;
+  filter: blur(18px) saturate(0.85) brightness(0.55);
+}
+
+.card-ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(5, 8, 10, 0.28), rgba(5, 8, 10, 0.23) 45%, rgba(5, 8, 10, 0.58)),
+    radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.28));
+}
+
+.card-frame {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 3;
+  box-shadow: 0 0 0 8px rgba(8, 10, 12, 0.65), inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.card-stage {
+  position: absolute;
+  inset: 68px 22px 86px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.card-flip {
+  position: relative;
+  flex: 0 1 auto;
+  height: min(44dvh, 420px);
+  aspect-ratio: 2 / 3;
+  max-width: 72vw;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  perspective: 1400px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card-flip:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
+  border-radius: 12px;
+}
+
+.card-flip-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-flip.is-flipped .card-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.card-flip-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: 12px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    0 22px 45px rgba(0, 0, 0, 0.48),
+    0 4px 12px rgba(0, 0, 0, 0.25),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.card-flip-front img,
+.card-poster-fallback {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.card-poster-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font: 700 28px/1.1 var(--font-display), Georgia, serif;
+  background: linear-gradient(145deg, #49404f, #1d2527);
+}
+
+.card-flip-back {
+  transform: rotateY(180deg);
+  background: #f4efe4;
+}
+
+.card-flip.is-reduced .card-flip-inner {
+  transform: none;
+  transition: none;
+}
+
+.card-flip.is-reduced .card-flip-face {
+  transition: opacity 0.28s ease;
+}
+
+.card-flip.is-reduced .card-flip-back {
+  transform: none;
+  opacity: 0;
+}
+
+.card-flip.is-reduced.is-flipped .card-flip-front {
+  opacity: 0;
+}
+
+.card-flip.is-reduced.is-flipped .card-flip-back {
+  opacity: 1;
+}
+
+.card-meta {
+  width: min(100%, 680px);
+}
+
+.card-title {
+  margin-top: 28px;
+  font: 700 clamp(32px, 8vw, 48px) / 1.08 var(--font-display), Georgia, serif;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+}
+
+.card-title.is-long {
+  font-size: clamp(25px, 6vw, 34px);
+  line-height: 1.15;
+}
+
+.card-year {
+  margin: 9px 0 12px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.card-stars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: #00e054;
+  filter: drop-shadow(0 1px 5px rgba(0, 224, 84, 0.15));
+}
+
+.card-star {
+  position: relative;
+  display: inline-block;
+  width: 21px;
+  height: 21px;
+}
+
+.card-star svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.card-star-half {
+  clip-path: inset(0 50% 0 0);
+}
+
+.card-unrated {
+  font: 11px/22px var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.card-date {
+  margin-top: 14px;
+  font: 400 10px/1.5 var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.card-nav {
+  position: absolute;
+  z-index: 8;
+  left: 0;
+  right: 0;
+  bottom: max(29px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+
+.card-nav-btn {
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 17, 19, 0.35);
+  color: #fff;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+}
+
+.card-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.card-nav-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.card-counter {
+  min-width: 82px;
+  text-align: center;
+  font: 11px var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.card-footer {
+  position: absolute;
+  z-index: 8;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 9px var(--font-mono), ui-monospace, monospace;
+  color: rgba(255, 255, 255, 0.38);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.card-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.postcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 16px 16px 14px;
+  overflow: hidden;
+  border-radius: 12px;
+  color: #3b342c;
+  text-align: left;
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(255, 255, 255, 0.7), transparent 42%),
+    linear-gradient(180deg, #f7f2e8 0%, #efe6d6 100%);
+  box-shadow: inset 0 0 0 1px rgba(120, 96, 64, 0.08);
+}
+
+.postcard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+.postcard-head,
+.postcard-body,
+.postcard-signoff {
+  position: relative;
+  z-index: 1;
+}
+
+.postcard-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.postcard-type {
+  max-width: 62%;
+  font: 500 9px/1.45 var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6d645a;
+}
+
+.postcard-stamp {
+  width: 62px;
+  height: 62px;
+  flex: none;
+  color: #5c5148;
+}
+
+.postcard-stamp circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.postcard-stamp-ring {
+  fill: currentColor;
+  font-size: 8.5px;
+  letter-spacing: 1.4px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+.postcard-stamp-year,
+.postcard-stamp-mark {
+  fill: currentColor;
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+.postcard-stamp-year {
+  font-size: 11px;
+}
+
+.postcard-stamp-mark {
+  font-size: 10px;
+}
+
+.postcard-body {
+  flex: 1;
+  min-height: 0;
+  margin-top: 18px;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.postcard-review,
+.postcard-fallback {
+  font-family: var(--font-hand), "Segoe Script", cursive;
+  font-size: clamp(22px, 5.4vw, 28px);
+  line-height: 1.28;
+  color: #3a332c;
+  white-space: pre-wrap;
+}
+
+.postcard-fallback p + p {
+  margin-top: 10px;
+}
+
+.postcard-signoff {
+  margin-top: 10px;
+  text-align: center;
+  font-family: var(--font-hand), "Segoe Script", cursive;
+  font-size: 26px;
+  color: #4a4036;
+}
+
+@media (min-width: 761px) {
+  .view-switcher {
+    top: max(16px, env(safe-area-inset-top));
+  }
+
+  .card-frame {
+    inset: 8px;
+    border-radius: 10px;
+  }
+
+  .card-stage {
+    inset: 70px 24px 86px;
+  }
+
+  .card-flip {
+    height: min(49vh, 470px);
+    max-width: 78vw;
+  }
+
+  .card-title {
+    margin-top: 36px;
+    font-size: clamp(32px, 3.4vw, 48px);
+  }
+
+  .card-year {
+    font-size: 15px;
+    margin: 10px 0 13px;
+  }
+
+  .card-star {
+    width: 22px;
+    height: 22px;
+  }
+
+  .card-date {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    margin-top: 16px;
+  }
+
+  .card-nav {
+    bottom: max(34px, env(safe-area-inset-bottom));
+    gap: 18px;
+  }
+
+  .card-nav-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .postcard {
+    padding: 20px 20px 16px;
+  }
+
+  .postcard-stamp {
+    width: 74px;
+    height: 74px;
+  }
+}
+
+@media (max-width: 760px) {
+  .view-switcher {
+    width: calc(100% - 40px);
+    max-width: 280px;
+  }
+
+  .view-switcher button {
+    flex: 1;
+    padding: 0 10px;
+  }
+
+  .card-frame {
+    inset: 5px;
+    border-radius: 12px;
+    box-shadow: 0 0 0 5px rgba(8, 10, 12, 0.6);
+  }
+}
+
+@media (max-height: 740px) and (max-width: 760px) {
+  .card-flip {
+    height: 36dvh;
+  }
+
+  .card-title {
+    margin-top: 18px;
+    font-size: 29px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-flip-inner,
+  .card-flip-face,
+  .view-switcher button {
+    transition: none;
+  }
+}

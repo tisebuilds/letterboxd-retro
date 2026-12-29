@@ -8,7 +8,7 @@ The site no longer depends on Letterboxd RSS alone. RSS currently returns only t
 2. Fetch `https://letterboxd.com/teeshay24/rss/`.
 3. Merge the two lists:
    - Archived films stay on the wall.
-   - Matching RSS entries refresh rating, like, and poster.
+   - Matching RSS entries refresh rating, like, poster, and review text.
    - Brand-new RSS films that are not in the archive are added.
 4. If RSS fails, the archived diary still renders.
 
@@ -50,7 +50,14 @@ The import script:
 - Reads `diary.csv` and `likes/films.csv`
 - Reuses cached posters in `data/letterboxd/posters.json`
 - Fetches any missing posters from Letterboxd
+- Reuses cached reviews in `data/letterboxd/reviews.json`, or `reviews.csv` when the export includes it
 - Rewrites `data/diary.json`
+
+Letterboxd diary exports do not include review text. After importing, refresh reviews from Tise's public Letterboxd diary pages:
+
+```bash
+npm run fetch-reviews
+```
 
 Do not import `profile.csv`. It is not needed for the site.
 
@@ -68,5 +75,7 @@ Do not import `profile.csv`. It is not needed for the site.
 | `data/letterboxd/diary.csv` | Source export of diary entries |
 | `data/letterboxd/likes/films.csv` | Liked films, used for the like flag |
 | `data/letterboxd/posters.json` | Poster URL cache for re-imports |
+| `data/letterboxd/reviews.json` | Cached Letterboxd review text keyed by diary URI |
 | `data/custom-images.json` | Optional personal screencap overrides |
 | `scripts/import-letterboxd-export.mjs` | Rebuilds the archive from an export |
+| `scripts/fetch-letterboxd-reviews.mjs` | Pulls published reviews from Letterboxd diary pages |
